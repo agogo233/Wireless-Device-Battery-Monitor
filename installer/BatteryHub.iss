@@ -57,7 +57,6 @@ Name: "autostart"; Description: "{cm:AutostartTask}"
 
 [Files]
 Source: "{#Root}\BatteryHub.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Root}\third_party\headsetcontrol\headsetcontrol.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\installer\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -65,6 +64,8 @@ Source: "{#Root}\installer\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ig
 ; Before 1.1.0 the app was called Wireless Battery: remove its exe and Start menu shortcut on upgrade.
 Type: files; Name: "{app}\WirelessBattery.exe"
 Type: files; Name: "{autoprograms}\Wireless Battery.lnk"
+; HeadsetControl used to ship as a separate exe; the static-library build no longer needs it.
+Type: files; Name: "{app}\headsetcontrol.exe"
 
 [Icons]
 Name: "{autoprograms}\BatteryHub"; Filename: "{app}\BatteryHub.exe"

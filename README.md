@@ -499,8 +499,11 @@ All Linux-only files are in `linux/` and `src/linux/`, and `build-linux.sh` buil
 |---|---|---|
 | Compiler & make | `sudo dnf install gcc-c++ make` | `sudo apt install g++ make` |
 | GTK4 + Cairo | `sudo dnf install gtk4-devel cairo-devel` | `sudo apt install libgtk-4-dev libcairo2-dev` |
+| HeadsetControl build | `sudo dnf install hidapi-devel cmake ninja-build` | `sudo apt install libhidapi-dev cmake ninja-build` |
 
-No extra HID or Bluetooth library is needed (hidraw and `AF_BLUETOOTH` sockets are used directly).
+No extra HID or Bluetooth library is needed (hidraw and `AF_BLUETOOTH` sockets are used directly);
+the hidapi development package above is only for compiling the bundled HeadsetControl static
+library, whose source ships with the repository as the `third_party/HeadsetControl` submodule.
 
 ```sh
 ./build-linux.sh

@@ -30,7 +30,7 @@ jobs:
           msystem: MINGW64
           install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-hidapi make
 
-      - name: Build WirelessBattery.exe
+      - name: Build BatteryHub.exe
         shell: msys2 {0}
         run: make
 
@@ -46,6 +46,6 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: WirelessBattery-portable-zip
+          name: BatteryHub-portable-zip
           path: dist/*
           retention-days: 7

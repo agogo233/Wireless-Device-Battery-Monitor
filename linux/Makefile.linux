@@ -2,8 +2,8 @@
 # MinGW build stays untouched. GTK4/GIO provide the StatusNotifierItem tray icon; HID access goes
 # straight to hidraw, so no extra HID library is needed.
 #
-# Fedora:   sudo dnf install gcc-c++ make gtk4-devel cairo-devel
-# Ubuntu:   sudo apt install g++ make libgtk-4-dev libcairo2-dev
+# Fedora:   sudo dnf install gcc-c++ make gtk4-devel cairo-devel hidapi-devel cmake ninja-build
+# Ubuntu:   sudo apt install g++ make libgtk-4-dev libcairo2-dev libhidapi-dev cmake ninja-build
 #
 # ./build-linux.sh          (from the repository root; same as: make -f linux/Makefile.linux)
 # ./build-linux.sh test     (run all portable unit & driver tests)
@@ -142,12 +142,26 @@ SRC := $(CORE_LINUX) $(SHARED_CORE) $(DRIVERS)
 OBJ := $(patsubst src/%.cpp,build/linux/%.o,$(SRC))
 TARGET := wireless-battery
 
-$(TARGET): $(OBJ)
-	$(CXX) $^ -o $@ $(GTK_LIBS) -pthread
+# HeadsetControl (third_party/HeadsetControl, GPL-3.0) is compiled into the app as a static library
+# (hidapi backend), so building needs cmake, ninja and the system hidapi development package.
+HSCDIR := third_party/HeadsetControl
+HSCLIB := build/hsc/libheadsetcontrol.a
+HSC_CFLAGS := -I$(HSCDIR)/lib
+HIDAPI_LIBS := $(shell $(PKGCONFIG) --libs hidapi-hidraw 2>/dev/null)
+
+$(HSCLIB): $(HSCDIR)/CMakeLists.txt
+	cmake -S $(HSCDIR) -B build/hsc -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBRARY=OFF -DBUILD_UNIT_TESTS=OFF -DHEADSETCONTROL_VERSION=4.3.0
+	cmake --build build/hsc --target headsetcontrol_lib
+
+$(HSCDIR)/CMakeLists.txt:
+	$(error HeadsetControl submodule missing - run: git submodule update --init)
+
+$(TARGET): $(OBJ) $(HSCLIB)
+	$(CXX) $^ -o $@ $(GTK_LIBS) $(HIDAPI_LIBS) -pthread
 
 build/linux/%.o: src/%.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(GTK_CFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) $(GTK_CFLAGS) $(HSC_CFLAGS) -c $< -o $@
 
 UNAME_S  := $(shell uname -s)
 
@@ -176,6 +190,6 @@ endif
 	$(CXX) $(CXXFLAGS) tests/alienware_driver_test.cpp src/drivers/alienware.cpp -o build/linux/alienware_driver_test && ./build/linux/alienware_driver_test
 
 clean:
-	rm -rf build/linux $(TARGET)
+	rm -rf build/linux build/hsc $(TARGET)
 
 .PHONY: clean test

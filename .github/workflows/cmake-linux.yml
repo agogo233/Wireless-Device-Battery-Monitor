@@ -16,11 +16,13 @@ jobs:
     steps:
       # Actions are pinned to exact commits so a moved tag cannot swap in different code.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake pkg-config libgtk-4-dev libcairo2-dev ninja-build rpm
+          sudo apt-get install -y cmake pkg-config libgtk-4-dev libcairo2-dev ninja-build rpm libhidapi-dev
 
       - name: Select version and update channel
         run: |

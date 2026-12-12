@@ -40,6 +40,18 @@ set_source_files_properties("${WB_APP_RES}" PROPERTIES GENERATED TRUE)
 file(GLOB WB_WIN_SOURCES "${PROJECT_SOURCE_DIR}/src/*.cpp")
 file(GLOB WB_WIN_DRIVERS "${PROJECT_SOURCE_DIR}/src/drivers/*.cpp")
 
+# HeadsetControl (third_party/HeadsetControl, GPL-3.0) is built as a static library and linked into
+# BatteryHub: src/drivers/headsetcontrol.cpp drives it through the C API. Needs the hidapi package
+# find_package(hidapi) resolves to (MSYS2: mingw-w64-x86_64-hidapi).
+set(HSC_DIR "${PROJECT_SOURCE_DIR}/third_party/HeadsetControl")
+if(NOT EXISTS "${HSC_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "HeadsetControl submodule missing - run: git submodule update --init")
+endif()
+set(HEADSETCONTROL_VERSION "4.3.0" CACHE STRING "" FORCE)
+set(BUILD_SHARED_LIBRARY OFF CACHE BOOL "" FORCE)
+set(BUILD_UNIT_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory("${HSC_DIR}" "${CMAKE_BINARY_DIR}/headsetcontrol")
+
 add_executable(BatteryHub WIN32
     ${WB_WIN_SOURCES}
     ${WB_WIN_DRIVERS}
@@ -53,5 +65,6 @@ target_compile_options(BatteryHub PRIVATE
 target_link_options(BatteryHub PRIVATE
     -municode -mwindows -static -s -Wl,--gc-sections)
 target_link_libraries(BatteryHub PRIVATE
+    headsetcontrol_lib
     hid setupapi cfgmgr32 ole32 oleaut32 comctl32 gdi32
     runtimeobject ws2_32 winhttp bcrypt version bluetoothapis d3d11 dxgi d2d1 dcomp dwmapi)
