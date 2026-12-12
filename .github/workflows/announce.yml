@@ -1,0 +1,27 @@
+name: announce
+
+# Announces a release on Discord once the maintainer publishes it (releases start as drafts, see
+# docs/releasing.md): first what changed, then the newly supported devices. The webhook lives in the
+# DISCORD_WEBHOOK repository secret, never in the code. A failed post does not fail anything.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  pull-requests: read  # reads merged PR titles
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Announce on Discord
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: python3 scripts/discord-release.py --tag "$TAG" --repo "$GITHUB_REPOSITORY"

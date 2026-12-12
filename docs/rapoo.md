@@ -75,6 +75,24 @@ Over USB cable, status reports were observed on interaction (e.g., DPI change); 
 power switch turned OFF while plugged in, the mouse reported `state=2, percent=1` instead of the
 actual battery percentage.
 
+### VT3 Max Gen 2 receiver with a 13-byte collection (issue #1396)
+
+A device-request form report for the same receiver ID `24AE:1417` listed a different interface
+layout: `FF00:0002` with **13 / 13** bytes (instead of 19), and `FF00:000E` with 33 / 33 bytes,
+with no 513-byte firmware collection. This looks like another receiver firmware revision. The
+Rapoo software still showed the battery, so the driver ignored a working status channel.
+
+Rapoo Hub's `VT_nrf54L` decoder (`py`) is length-adaptive: it always reads the DPI, battery
+state and percentage, and reads the later fields (mouse PID at `n[12..13]`, RF info, ...) only
+when the report is long enough. The VT3 MAX manifest (`productId: [17943, 5143]`) has no special
+input-report type, so report `07` goes through that decoder on this receiver too. A 13-byte report
+(ID plus 12 bytes) still carries state at byte 7 and percentage at byte 8; only the embedded mouse
+PID is missing, so the reading uses the receiver PID and keeps the `rapoo:4617` key.
+
+The 13-byte length is accepted **only for `24AE:1417`**. Frames must still pass the same checks
+(report `07`, connection nibble 0–2, state 1/2, percentage 0–100). No live 13-byte frame has
+been captured yet; the tests use the tested 19-byte capture cut to 13 bytes.
+
 ## Other Rapoo mice
 
 The official Rapoo Hub uses this `07` layout for its Nordic 54L mouse driver. Its manifests
@@ -101,7 +119,19 @@ For this legacy format, states 1/2 mean discharging/charging. A charging percent
 unknown and is preserved as unknown. Transition state 0, unrelated `BC` reports, malformed packets,
 and percentages above 100 are ignored. Legacy support has automated coverage, but has not been
 verified with a physical legacy mouse here. This interpretation is restricted to product IDs
-`1215/4415` (VT3 Pro), `1233/4433` (VT1 Pro Max) and their 7-byte input collection.
+`1215/4415` (VT3 Pro), `1233/4433` (VT1 Pro Max), `1244` (VT3 Pro Max receiver), `185A` (VT9 Pro
+receiver) and their 7-byte input collection.
+
+The **VT9 Pro** (receiver `24AE:185A`) was tested on Windows on 2026-11-17 over its 2.4 GHz receiver.
+It exposes a 7-byte `FF00:0002` collection that pushes the legacy status frame roughly every 3 s
+(captured passively, nothing was sent to the device):
+
+```text
+BB B0 42 20 03 01 41    # state 1 (discharging), 0x41 = 65%, matched the level shown on the mouse
+```
+
+The cable PID is not known, so the model table entry uses `0x0000` for it and the device key stays
+`rapoo:185A`.
 
 The VT1 Pro Max (receiver `24AE:1233`, cable `24AE:4433`, mouse firmware 222, dongle firmware 213)
 was added from USBPcap captures its owner attached to issue #136. The `--dump` output lists the

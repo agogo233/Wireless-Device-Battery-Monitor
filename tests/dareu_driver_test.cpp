@@ -78,6 +78,9 @@ int HidDev::Read(std::vector<BYTE>& out, int timeoutMs) {
     pending.erase(pending.begin());
     return (int)out.size();
 }
+// The Togran, A84 and A950 Wing paths never match these collections.
+bool HidDev::GetFeature(BYTE, std::vector<BYTE>&) { assert(false); return false; }
+bool HidDev::Write(const std::vector<BYTE>&, int) { assert(false); return false; }
 std::wstring Hex4(USHORT v) {
     wchar_t text[8];
     swprintf(text, 8, L"%04X", v);
@@ -181,6 +184,21 @@ int main() {
     assert(ctx.out[0].percent == 80 && sends == 2 && opens == 4);
     assert(queriedPids[0] == 0x1090 && queriedPids[1] == 0x1074);
 
+    ctx = Context(0x1125);
+    replies = { Reply(64) };
+    PollDareu(ctx);
+    assert(ctx.out.size() == 1 && ctx.IsClaimed(0x260D, 0x1125));
+    assert(ctx.out[0].name == L"Sharkoon Skiller SGM50W" && ctx.out[0].key == L"dareu:260D:1125");
+    assert(ctx.out[0].via == L"2.4 GHz receiver" && ctx.out[0].percent == 64 && sends == 1);
+
+    ctx = Context(0x1125);
+    ctx.colls.push_back(Collection(true, 0x1074));
+    ctx.colls.push_back(Collection(false, 0x1074));
+    replies = { Reply(80), Reply(64) };
+    PollDareu(ctx);  // an EM901X reading does not hide the SGM50W
+    assert(ctx.out.size() == 2 && ctx.out[0].percent == 80 && ctx.out[1].percent == 64);
+    assert(queriedPids[0] == 0x1074 && queriedPids[1] == 0x1125 && sends == 2);
+
     ctx = Context(0x1090);
     wiredReplies = { wrongId, failed, shortReply, Reply(101), Reply(54) };
     PollDareu(ctx);
@@ -188,6 +206,26 @@ int main() {
 
     ctx = Context(0x1090);
     ctx.colls.push_back(ctx.colls[0]);
+    PollDareu(ctx);
+    assert(ctx.out.empty() && opens == 0 && sends == 0);
+
+    // iRocks M31R (14A5:C009): the same Compx pair; its interface number is not checked.
+    ctx = Context();
+    ctx.colls = { Collection(true, 0xC009), Collection(false, 0xC009) };
+    for (auto& c : ctx.colls) {
+        c.vid = 0x14A5;
+        c.iface = 2;
+    }
+    replies = { Reply(73, 1) };
+    PollDareu(ctx);
+    assert(ctx.out.size() == 1 && ctx.IsClaimed(0x14A5, 0xC009));
+    assert(ctx.out[0].name == L"iRocks M31R" && ctx.out[0].key == L"dareu:14A5:C009");
+    assert(ctx.out[0].via == L"2.4 GHz receiver" && ctx.out[0].percent == 73 && ctx.out[0].charging);
+    assert(sends == 1 && queriedPids[0] == 0xC009);
+    ctx = Context();
+    ctx.colls = { Collection(true, 0xC009), Collection(false, 0xC009) };
+    for (auto& c : ctx.colls) c.vid = 0x14A5;
+    ctx.colls[1].caps.FeatureReportByteLength = 8;  // the FF04-style 8-byte feature report is not the query channel
     PollDareu(ctx);
     assert(ctx.out.empty() && opens == 0 && sends == 0);
 

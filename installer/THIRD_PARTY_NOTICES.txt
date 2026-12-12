@@ -1,17 +1,50 @@
-Wireless Battery contains the following third-party software.
+BatteryHub bundles the following third-party software.
 
-HeadsetControl (compiled into WirelessBattery.exe)
+HeadsetControl (compiled into BatteryHub.exe)
   Copyright (C) the HeadsetControl contributors
   https://github.com/Sapd/HeadsetControl
   Source: git submodule third_party/HeadsetControl, pinned to tag 4.3.0
   (commit 62e361b085d7716805a3bf524bc9cca3761e0e15); the full source ships
-  with this repository.
+  with this repository and is also available at
+    https://github.com/Sapd/HeadsetControl/releases/tag/4.3.0
   License: GNU General Public License v3.0 (same text as LICENSE.txt)
 
-hidapi (compiled into WirelessBattery.exe)
+hidapi (compiled into BatteryHub.exe)
   Copyright (C) 2010, Alan Ott, Signal 11 Software and the hidapi contributors
   https://github.com/libusb/hidapi
   License: triple-licensed (GPL-3.0, BSD-3-Clause, or the original HIDAPI
   license); used here under the GNU General Public License v3.0
   (same text as LICENSE.txt). The alternative license texts are in the
   hidapi repository.
+
+HaloBattery (parts of the device drivers)
+  https://github.com/HeyOkay/HaloBattery
+  License: MIT
+  The following BatteryHub drivers are ported from HaloBattery's device providers:
+    src/drivers/audeze.cpp            (providers/audeze.py)
+    src/drivers/nzxt.cpp              (providers/nzxt.py)
+    src/drivers/barracuda_pro.cpp     (providers/barracuda.py)
+    src/drivers/steelseries_elite.cpp (providers/steelseries_elite.py)
+    src/drivers/atk_keyboard.cpp      (providers/atk_keyboard.py)
+    src/drivers/plantronics.cpp       (providers/plantronics.py)
+    src/drivers/endgame_we.cpp        (providers/endgame_we.py)
+
+  Copyright (c) 2026 Halo Battery contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
